@@ -31,7 +31,6 @@
       position: relative;
     }
 
-    /* SIDE MOTION GRAPHICS CANVAS & AMBIENT PASTEL ORBS */
     #side-motion-canvas {
       position: fixed;
       inset: 0;
@@ -71,7 +70,6 @@
       100% { transform: translateY(-45px) scale(1.12); }
     }
 
-    /* LIGHT FROSTED GLASS CONTAINER */
     .container {
       position: relative;
       z-index: 5;
@@ -126,7 +124,6 @@
       margin-bottom: 2.2rem;
     }
 
-    /* SECTION HEADINGS */
     .section-title {
       font-family: 'Playfair Display', serif;
       font-size: 1.22rem;
@@ -148,7 +145,7 @@
       background: linear-gradient(90deg, transparent, var(--pink-soft), transparent);
     }
 
-    /* MANUALLY SCROLLABLE + AUTO-GLIDING PHOTO GALLERY */
+    /* MANUALLY SCROLLABLE + MOBILE-FRIENDLY AUTO-GLIDING GALLERY */
     .marquee-wrapper {
       width: 100%;
       overflow-x: auto;
@@ -156,7 +153,7 @@
       margin-bottom: 2.4rem;
       padding: 0.5rem 1.5rem 1rem 1.5rem;
       cursor: grab;
-      -webkit-overflow-scrolling: touch;
+      scroll-behavior: auto;
       scrollbar-width: thin;
       scrollbar-color: rgba(219, 39, 119, 0.35) transparent;
     }
@@ -184,7 +181,6 @@
       width: max-content;
     }
 
-    /* LARGE CRISP WHITE PHOTO CARDS */
     .photo-card {
       width: 260px;
       flex-shrink: 0;
@@ -219,7 +215,6 @@
       pointer-events: none;
     }
 
-    /* APPRECIATION MESSAGES */
     .message-section {
       max-width: 760px;
       margin: 0 auto 2.1rem auto;
@@ -302,7 +297,6 @@
 </head>
 <body>
 
-  <!-- Ambient glowing pastel orbs & side motion canvas -->
   <div class="side-orb orb-left"></div>
   <div class="side-orb orb-right"></div>
   <canvas id="side-motion-canvas"></canvas>
@@ -315,12 +309,10 @@
       <div class="section-title">✨ Our Memories ✨</div>
     </div>
 
-    <!-- SCROLLABLE + AUTO-ROTATING PHOTO SLIDER -->
     <div class="marquee-wrapper" id="marquee-wrapper">
       <div class="marquee-track" id="photo-track"></div>
     </div>
 
-    <!-- APPRECIATION NOTES -->
     <div class="content-area">
       <div class="section-title">💌 With All My Love 💌</div>
       <div class="message-section">
@@ -365,14 +357,14 @@
       `;
     }
 
-    // Duplicate once so infinite auto-scroll & manual scrolling loop seamlessly
     track.innerHTML = cardsHTML + cardsHTML;
 
-    // 2. HYBRID AUTO-SCROLL + MANUAL TOUCH/MOUSE DRAG SCROLL
+    // 2. MOBILE-SAFE AUTO-SCROLL + MANUAL TOUCH/MOUSE DRAG SCROLL
     let isInteracting = false;
     let isDragging = false;
     let startX = 0;
     let scrollStart = 0;
+    let exactScroll = 0;
     let resumeTimer;
 
     function pauseAutoScroll() {
@@ -380,24 +372,29 @@
       clearTimeout(resumeTimer);
     }
 
-    function scheduleResume(delay = 1500) {
+    function scheduleResume(delay = 1400) {
       clearTimeout(resumeTimer);
       resumeTimer = setTimeout(() => {
+        exactScroll = wrapper.scrollLeft; // Sync with wherever the user swiped to
         isInteracting = false;
       }, delay);
     }
 
-    // Touch / wheel / hover handling
+    // Touch events (mobile)
+    wrapper.addEventListener("touchstart", pauseAutoScroll, { passive: true });
+    wrapper.addEventListener("touchmove", () => {
+      exactScroll = wrapper.scrollLeft;
+    }, { passive: true });
+    wrapper.addEventListener("touchend", () => scheduleResume(1400), { passive: true });
+
+    // Mouse / wheel events (desktop)
     wrapper.addEventListener("mouseenter", pauseAutoScroll);
     wrapper.addEventListener("mouseleave", () => { if (!isDragging) scheduleResume(400); });
-    wrapper.addEventListener("touchstart", pauseAutoScroll, { passive: true });
-    wrapper.addEventListener("touchend", () => scheduleResume(1800));
     wrapper.addEventListener("wheel", () => {
       pauseAutoScroll();
-      scheduleResume(1500);
+      scheduleResume(1400);
     }, { passive: true });
 
-    // Click-and-drag scrolling on desktop
     wrapper.addEventListener("mousedown", (e) => {
       isDragging = true;
       pauseAutoScroll();
@@ -417,26 +414,29 @@
       e.preventDefault();
       const x = e.pageX - wrapper.offsetLeft;
       wrapper.scrollLeft = scrollStart - (x - startX) * 1.4;
+      exactScroll = wrapper.scrollLeft;
     });
 
-    // Continuous smooth glide + seamless wrap-around
+    // Smooth loop using whole-pixel advancement so iOS Safari & Chrome mobile never round to 0
     function autoScrollLoop() {
       const halfWidth = track.scrollWidth / 2;
 
       if (!isInteracting && halfWidth > 0) {
-        wrapper.scrollLeft += 0.85;
-      }
-
-      // Wrap seamlessly at the halfway point
-      if (halfWidth > 0 && wrapper.scrollLeft >= halfWidth) {
+        exactScroll += 1.2;
+        if (exactScroll >= halfWidth) {
+          exactScroll -= halfWidth;
+        }
+        wrapper.scrollLeft = Math.floor(exactScroll);
+      } else if (halfWidth > 0 && wrapper.scrollLeft >= halfWidth) {
         wrapper.scrollLeft -= halfWidth;
+        exactScroll = wrapper.scrollLeft;
       }
 
       requestAnimationFrame(autoScrollLoop);
     }
     requestAnimationFrame(autoScrollLoop);
 
-    // 3. CONTINUOUS SIDE MOTION GRAPHICS (Soft Rose Hearts, Sparkles & Rings)
+    // 3. CONTINUOUS SIDE MOTION GRAPHICS
     const canvas = document.getElementById("side-motion-canvas");
     const ctx = canvas.getContext("2d");
     let particles = [];
@@ -530,7 +530,7 @@
     }
     animateSideMotion();
 
-    // 4. PINK & ROSE-GOLD CELEBRATION CONFETTI
+    // 4. CELEBRATION CONFETTI
     function celebrate() {
       const colors = ["#ec4899", "#db2777", "#f472b6", "#fb7185", "#f59e0b", "#fbcfe8"];
       confetti({ particleCount: 80, spread: 65, origin: { y: 0.7 }, colors });
