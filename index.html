@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Anniversary, Mum & Dad!</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Playfair+Display:ital,wght@0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-blush: #fff1f5;
+      --bg-petal: #ffe4e6;
+      --pink-primary: #db2777;
+      --pink-soft: #f472b6;
+      --rose-border: rgba(219, 39, 119, 0.22);
+      --text-dark: #4c0519;
+      --text-muted: #881337;
+      --glow: rgba(236, 72, 153, 0.28);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: radial-gradient(circle at top left, #fbcfe8, var(--bg-blush) 45%, #fff5f7 75%, #fce7f3);
+      color: var(--text-dark);
+      display: flex;
+      justify-content: center;
+      padding: 1.75rem 1rem;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* SIDE MOTION GRAPHICS CANVAS & AMBIENT PASTEL ORBS */
+    #side-motion-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .side-orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.65;
+      animation: floatOrb 12s ease-in-out infinite alternate;
+    }
+
+    .orb-left {
+      width: 360px;
+      height: 360px;
+      background: #f9a8d4;
+      top: 10%;
+      left: -120px;
+    }
+
+    .orb-right {
+      width: 380px;
+      height: 380px;
+      background: #fda4af;
+      bottom: 8%;
+      right: -130px;
+      animation-delay: -5s;
+    }
+
+    @keyframes floatOrb {
+      0% { transform: translateY(0px) scale(1); }
+      100% { transform: translateY(-45px) scale(1.12); }
+    }
+
+    /* LIGHT FROSTED GLASS CONTAINER */
+    .container {
+      position: relative;
+      z-index: 5;
+      max-width: 920px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1.5px solid var(--rose-border);
+      border-radius: 34px;
+      padding: 3rem 0;
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(190, 24, 93, 0.12);
+      margin: auto;
+      overflow: hidden;
+    }
+
+    .header-area,
+    .content-area {
+      padding: 0 2.25rem;
+    }
+
+    .subtitle-badge {
+      display: inline-block;
+      padding: 0.45rem 1.35rem;
+      border-radius: 999px;
+      background: rgba(244, 114, 182, 0.14);
+      border: 1px solid rgba(219, 39, 119, 0.3);
+      color: var(--pink-primary);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-bottom: 1.25rem;
+    }
+
+    h1 {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: clamp(2rem, 5vw, 2.95rem);
+      line-height: 1.2;
+      margin-bottom: 0.55rem;
+      background: linear-gradient(135deg, #831843 20%, #db2777 65%, #f43f5e 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .couple-names {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 1.4rem;
+      color: var(--text-muted);
+      margin-bottom: 2.2rem;
+    }
+
+    /* SECTION HEADINGS */
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.22rem;
+      color: var(--pink-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.85rem;
+      margin-bottom: 1.1rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .section-title::before,
+    .section-title::after {
+      content: "";
+      height: 1px;
+      width: 55px;
+      background: linear-gradient(90deg, transparent, var(--pink-soft), transparent);
+    }
+
+    /* MANUALLY SCROLLABLE + AUTO-GLIDING PHOTO GALLERY */
+    .marquee-wrapper {
+      width: 100%;
+      overflow-x: auto;
+      overflow-y: hidden;
+      margin-bottom: 2.4rem;
+      padding: 0.5rem 1.5rem 1rem 1.5rem;
+      cursor: grab;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(219, 39, 119, 0.35) transparent;
+    }
+
+    .marquee-wrapper:active {
+      cursor: grabbing;
+    }
+
+    .marquee-wrapper::-webkit-scrollbar {
+      height: 6px;
+    }
+
+    .marquee-wrapper::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .marquee-wrapper::-webkit-scrollbar-thumb {
+      background: rgba(219, 39, 119, 0.3);
+      border-radius: 999px;
+    }
+
+    .marquee-track {
+      display: flex;
+      gap: 1.25rem;
+      width: max-content;
+    }
+
+    /* LARGE CRISP WHITE PHOTO CARDS */
+    .photo-card {
+      width: 260px;
+      flex-shrink: 0;
+      background: #ffffff;
+      border: 1.5px solid rgba(244, 114, 182, 0.35);
+      border-radius: 18px;
+      padding: 0.55rem;
+      box-shadow: 0 10px 25px rgba(190, 24, 93, 0.1);
+      transition: transform 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+      user-select: none;
+    }
+
+    .photo-card:hover {
+      transform: scale(1.03);
+      border-color: var(--pink-primary);
+      box-shadow: 0 14px 32px rgba(219, 39, 119, 0.22);
+    }
+
+    .photo-frame {
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #fce7f3;
+    }
+
+    .photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+    }
+
+    /* APPRECIATION MESSAGES */
+    .message-section {
+      max-width: 760px;
+      margin: 0 auto 2.1rem auto;
+      background: rgba(255, 241, 245, 0.85);
+      border-radius: 22px;
+      border: 1px solid rgba(244, 114, 182, 0.28);
+      padding: 1.85rem;
+      text-align: left;
+    }
+
+    .general-note {
+      font-size: 1.02rem;
+      line-height: 1.7;
+      color: var(--text-dark);
+      text-align: center;
+      font-style: italic;
+      margin-bottom: 1.65rem;
+      border-bottom: 1px solid rgba(219, 39, 119, 0.18);
+      padding-bottom: 1.4rem;
+    }
+
+    .split-message {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+
+    .parent-box h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.12rem;
+      color: var(--pink-primary);
+      margin-bottom: 0.55rem;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .parent-box p {
+      font-size: 0.9rem;
+      line-height: 1.62;
+      color: #6b1433;
+    }
+
+    .signature {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      color: var(--pink-primary);
+      margin-top: 1.65rem;
+      font-size: 1.16rem;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .btn-action {
+      background: linear-gradient(135deg, #ec4899, #db2777);
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 1rem 2.5rem;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+      box-shadow: 0 10px 28px var(--glow);
+    }
+
+    .btn-action:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 34px rgba(219, 39, 119, 0.4);
+    }
+
+    @media (max-width: 640px) {
+      .container { padding: 2.25rem 0; border-radius: 26px; }
+      .header-area, .content-area { padding: 0 1.25rem; }
+      .split-message { grid-template-columns: 1fr; gap: 1.35rem; }
+      .photo-card { width: 210px; }
+      .marquee-track { gap: 0.95rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Ambient glowing pastel orbs & side motion canvas -->
+  <div class="side-orb orb-left"></div>
+  <div class="side-orb orb-right"></div>
+  <canvas id="side-motion-canvas"></canvas>
+
+  <main class="container">
+    <div class="header-area">
+      <div class="subtitle-badge">December 4 • Celebration</div>
+      <h1>Happy Anniversary, Mum & Dad!</h1>
+      <div class="couple-names">Celebrating Your Love & Legacy</div>
+      <div class="section-title">✨ Our Memories ✨</div>
+    </div>
+
+    <!-- SCROLLABLE + AUTO-ROTATING PHOTO SLIDER -->
+    <div class="marquee-wrapper" id="marquee-wrapper">
+      <div class="marquee-track" id="photo-track"></div>
+    </div>
+
+    <!-- APPRECIATION NOTES -->
+    <div class="content-area">
+      <div class="section-title">💌 With All My Love 💌</div>
+      <div class="message-section">
+        <div class="general-note">
+          "To the two people who raised me up from the start and are still doing so till today, I want to say thank you for everything and all your sacrifices and love. I am forever grateful for everything you've given me so far. I hope you've had an amazing day and I wish you many more anniversaries together. I love you both so much and I am so proud to be your child."
+        </div>
+
+        <div class="split-message">
+          <div class="parent-box">
+            <h3>❤️ To Mum</h3>
+            <p>Thank you for being the warm, comforting heartbeat of our family. Your kindness, gentle strength, and endless care mean the world to me every single day. Thank you for supporting me and helping me. Thanks for talking with me and your amazing continuous advice and support. I love you so much.</p>
+          </div>
+          <div class="parent-box">
+            <h3>💜 To Dad</h3>
+            <p>Thank you for your steady guidance, wisdom, and everything you do behind the scenes to support and protect us. I appreciate you more than words can say. Thank you for all your prayers and your blessings. Thank you for all your support and steady presence in my life. I love you so much.</p>
+          </div>
+        </div>
+
+        <div class="signature">— With love, Favour ❤️</div>
+      </div>
+
+      <button class="btn-action" id="confetti-btn">Tap to Celebrate 🎉</button>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script>
+    // 1. ALL 26 PHOTOS FROM YOUR photos/ FOLDER
+    const totalPhotos = 26;
+
+    const wrapper = document.getElementById("marquee-wrapper");
+    const track = document.getElementById("photo-track");
+    let cardsHTML = "";
+
+    for (let i = 1; i <= totalPhotos; i++) {
+      cardsHTML += `
+        <div class="photo-card">
+          <div class="photo-frame">
+            <img src="photos/${i}.jpg" alt="Memory ${i}" loading="lazy">
+          </div>
+        </div>
+      `;
+    }
+
+    // Duplicate once so infinite auto-scroll & manual scrolling loop seamlessly
+    track.innerHTML = cardsHTML + cardsHTML;
+
+    // 2. HYBRID AUTO-SCROLL + MANUAL TOUCH/MOUSE DRAG SCROLL
+    let isInteracting = false;
+    let isDragging = false;
+    let startX = 0;
+    let scrollStart = 0;
+    let resumeTimer;
+
+    function pauseAutoScroll() {
+      isInteracting = true;
+      clearTimeout(resumeTimer);
+    }
+
+    function scheduleResume(delay = 1500) {
+      clearTimeout(resumeTimer);
+      resumeTimer = setTimeout(() => {
+        isInteracting = false;
+      }, delay);
+    }
+
+    // Touch / wheel / hover handling
+    wrapper.addEventListener("mouseenter", pauseAutoScroll);
+    wrapper.addEventListener("mouseleave", () => { if (!isDragging) scheduleResume(400); });
+    wrapper.addEventListener("touchstart", pauseAutoScroll, { passive: true });
+    wrapper.addEventListener("touchend", () => scheduleResume(1800));
+    wrapper.addEventListener("wheel", () => {
+      pauseAutoScroll();
+      scheduleResume(1500);
+    }, { passive: true });
+
+    // Click-and-drag scrolling on desktop
+    wrapper.addEventListener("mousedown", (e) => {
+      isDragging = true;
+      pauseAutoScroll();
+      startX = e.pageX - wrapper.offsetLeft;
+      scrollStart = wrapper.scrollLeft;
+    });
+
+    window.addEventListener("mouseup", () => {
+      if (isDragging) {
+        isDragging = false;
+        scheduleResume(1200);
+      }
+    });
+
+    wrapper.addEventListener("mousemove", (e) => {
+      if (!isDragging) return;
+      e.preventDefault();
+      const x = e.pageX - wrapper.offsetLeft;
+      wrapper.scrollLeft = scrollStart - (x - startX) * 1.4;
+    });
+
+    // Continuous smooth glide + seamless wrap-around
+    function autoScrollLoop() {
+      const halfWidth = track.scrollWidth / 2;
+
+      if (!isInteracting && halfWidth > 0) {
+        wrapper.scrollLeft += 0.85;
+      }
+
+      // Wrap seamlessly at the halfway point
+      if (halfWidth > 0 && wrapper.scrollLeft >= halfWidth) {
+        wrapper.scrollLeft -= halfWidth;
+      }
+
+      requestAnimationFrame(autoScrollLoop);
+    }
+    requestAnimationFrame(autoScrollLoop);
+
+    // 3. CONTINUOUS SIDE MOTION GRAPHICS (Soft Rose Hearts, Sparkles & Rings)
+    const canvas = document.getElementById("side-motion-canvas");
+    const ctx = canvas.getContext("2d");
+    let particles = [];
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    const shapes = ["sparkle", "heart", "ring"];
+    const palette = ["#ec4899", "#f472b6", "#fb7185", "#f59e0b", "#db2777"];
+
+    function createSideParticle(randomY = false) {
+      const isLeft = Math.random() < 0.5;
+      const sideBand = Math.max(canvas.width * 0.2, 55);
+      const x = isLeft
+        ? Math.random() * sideBand
+        : canvas.width - Math.random() * sideBand;
+
+      return {
+        x,
+        y: randomY ? Math.random() * canvas.height : canvas.height + 20,
+        size: Math.random() * 6 + 3.5,
+        speedY: Math.random() * 0.7 + 0.35,
+        swayOffset: Math.random() * Math.PI * 2,
+        swaySpeed: Math.random() * 0.02 + 0.01,
+        alpha: Math.random() * 0.45 + 0.2,
+        shape: shapes[Math.floor(Math.random() * shapes.length)],
+        color: palette[Math.floor(Math.random() * palette.length)]
+      };
+    }
+
+    for (let i = 0; i < 42; i++) {
+      particles.push(createSideParticle(true));
+    }
+
+    function drawHeart(x, y, size) {
+      ctx.beginPath();
+      ctx.moveTo(x, y + size / 4);
+      ctx.bezierCurveTo(x, y, x - size, y, x - size, y + size / 2);
+      ctx.bezierCurveTo(x - size, y + size, x, y + size * 1.35, x, y + size * 1.6);
+      ctx.bezierCurveTo(x, y + size * 1.35, x + size, y + size, x + size, y + size / 2);
+      ctx.bezierCurveTo(x + size, y, x, y, x, y + size / 4);
+      ctx.fill();
+    }
+
+    function drawSparkle(x, y, size) {
+      ctx.beginPath();
+      ctx.moveTo(x, y - size);
+      ctx.quadraticCurveTo(x, y, x + size, y);
+      ctx.quadraticCurveTo(x, y, x, y + size);
+      ctx.quadraticCurveTo(x, y, x - size, y);
+      ctx.quadraticCurveTo(x, y, x, y - size);
+      ctx.fill();
+    }
+
+    function animateSideMotion() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      particles.forEach((p, idx) => {
+        p.y -= p.speedY;
+        p.swayOffset += p.swaySpeed;
+        const currentX = p.x + Math.sin(p.swayOffset) * 14;
+
+        if (p.y < -25) {
+          particles[idx] = createSideParticle(false);
+          return;
+        }
+
+        ctx.save();
+        ctx.globalAlpha = p.alpha;
+        ctx.fillStyle = p.color;
+        ctx.strokeStyle = p.color;
+        ctx.lineWidth = 1.4;
+
+        if (p.shape === "heart") {
+          drawHeart(currentX, p.y, p.size * 0.85);
+        } else if (p.shape === "sparkle") {
+          drawSparkle(currentX, p.y, p.size * 1.2);
+        } else {
+          ctx.beginPath();
+          ctx.arc(currentX, p.y, p.size * 0.75, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.restore();
+      });
+
+      requestAnimationFrame(animateSideMotion);
+    }
+    animateSideMotion();
+
+    // 4. PINK & ROSE-GOLD CELEBRATION CONFETTI
+    function celebrate() {
+      const colors = ["#ec4899", "#db2777", "#f472b6", "#fb7185", "#f59e0b", "#fbcfe8"];
+      confetti({ particleCount: 80, spread: 65, origin: { y: 0.7 }, colors });
+      setTimeout(() => confetti({ particleCount: 50, angle: 60, spread: 55, origin: { x: 0 }, colors }), 200);
+      setTimeout(() => confetti({ particleCount: 50, angle: 120, spread: 55, origin: { x: 1 }, colors }), 400);
+    }
+
+    window.onload = () => setTimeout(celebrate, 500);
+    document.getElementById("confetti-btn").addEventListener("click", celebrate);
+  </script>
+</body>
+</html>
